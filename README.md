@@ -1,6 +1,6 @@
 # JSON to Excel Converter
 
-A Spring Boot application that converts multi-level JSON data to Excel (.xlsx) files.
+A Spring Boot application that converts multi-level JSON data to Excel (.xlsx) file.
 
 ## Features
 
