@@ -1,0 +1,66 @@
+{
+  "employees": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "age": 30,
+      "department": {
+        "name": "Engineering",
+        "location": "Building A",
+        "manager": {
+          "name": "Jane Smith",
+          "level": "Senior"
+        }
+      },
+      "skills": ["Java", "Spring Boot", "SQL", "REST APIs"],
+      "salary": 75000,
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Alice Johnson",
+      "age": 28,
+      "department": {
+        "name": "Design",
+        "location": "Building B",
+        "manager": {
+          "name": "Bob Williams",
+          "level": "Lead"
+        }
+      },
+      "skills": ["UI/UX", "Photoshop", "Figma"],
+      "salary": 65000,
+      "active": true
+    },
+    {
+      "id": 3,
+      "name": "Charlie Brown",
+      "age": 35,
+      "department": {
+        "name": "Marketing",
+        "location": "Building C",
+        "manager": {
+          "name": "Diana Prince",
+          "level": "Director"
+        }
+      },
+      "skills": ["SEO", "Content Marketing", "Analytics"],
+      "salary": 70000,
+      "active": false
+    }
+  ],
+  "company": {
+    "name": "Tech Corp",
+    "founded": 2010,
+    "headquarters": {
+      "city": "New York",
+      "state": "NY",
+      "country": "USA"
+    }
+  },
+  "metadata": {
+    "lastUpdated": "2024-01-15",
+    "version": "1.0"
+  }
+}
+

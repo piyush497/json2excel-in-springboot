@@ -1,0 +1,104 @@
+name: Deploy to KinD (from Docker Hub)
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Docker image tag to deploy (e.g., latest or a specific tag)"
+        required: false
+        default: "latest"
+      namespace:
+        description: "Kubernetes namespace"
+        required: false
+        default: "json-to-excel"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      IMAGE_REPO: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/json-to-excel
+      IMAGE_TAG: ${{ inputs.image_tag }}
+      NAMESPACE: ${{ inputs.namespace }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create KinD cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          version: v0.23.0
+          cluster_name: json-to-excel-ci
+
+      - name: Show cluster info
+        run: |
+          kubectl version --client=true
+          kubectl cluster-info
+          kubectl get nodes -o wide
+
+      - name: Create namespace
+        run: |
+          kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Deploy manifests (inline)
+        run: |
+          cat <<'EOF' | kubectl apply -f -
+          ---
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: json-to-excel
+            namespace: ${NAMESPACE}
+            labels:
+              app: json-to-excel
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: json-to-excel
+            template:
+              metadata:
+                labels:
+                  app: json-to-excel
+              spec:
+                containers:
+                  - name: app
+                    image: ${IMAGE_REPO}:${IMAGE_TAG}
+                    imagePullPolicy: Always
+                    ports:
+                      - containerPort: 8080
+                        name: http
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 256Mi
+                      limits:
+                        cpu: 500m
+                        memory: 512Mi
+          ---
+          apiVersion: v1
+          kind: Service
+          metadata:
+            name: json-to-excel
+            namespace: ${NAMESPACE}
+            labels:
+              app: json-to-excel
+          spec:
+            selector:
+              app: json-to-excel
+            ports:
+              - name: http
+                port: 8080
+                targetPort: 8080
+                protocol: TCP
+            type: ClusterIP
+          EOF
+
+      - name: Wait for rollout
+        run: |
+          kubectl -n "$NAMESPACE" rollout status deployment/json-to-excel --timeout=120s
+
+      - name: List resources
+        run: |
+          kubectl -n "$NAMESPACE" get all -o wide
