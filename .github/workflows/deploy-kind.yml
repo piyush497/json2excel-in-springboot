@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: read
     env:
-      IMAGE_REPO: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/json-to-excel
+      IMAGE_REPO: docker.io/${{ toLower(secrets.DOCKERHUB_USERNAME) }}/json-to-excel-springboot
       IMAGE_TAG: ${{ inputs.image_tag }}
       NAMESPACE: ${{ inputs.namespace }}
     steps:
